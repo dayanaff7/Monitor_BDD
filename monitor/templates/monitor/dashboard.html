@@ -1,0 +1,154 @@
+{% extends "monitor/base.html" %}
+{% load static %}
+{% load custom_filters %}
+
+
+{% block content %}
+{% if is_detail_view %}
+<h1>Detalle de reporte</h1>
+{% else %}
+<h1>Dashboard de Monitoreo BDD</h1>
+{% endif %}
+
+{% if error %}
+<div class="alert alert-error">{{ error }}</div>
+{% else %}
+<div class="report-header">
+    <div class="report-meta-card">
+        <h3>Base de datos</h3>
+        <p>{{ data.database }}</p>
+    </div>
+    <div class="report-meta-card">
+        <h3>Versión</h3>
+        <p>{{ data.server_version }}</p>
+    </div>
+    <div class="report-meta-card">
+        <h3>Fecha reporte</h3>
+        <p>{{ data.timestamp_utc }}</p>
+    </div>
+    <div class="report-meta-card">
+        <h3>Archivo</h3>
+        <p>{{ report_name }}</p>
+    </div>
+</div>
+
+<div class="cards-grid">
+    <div class="status-card ok-card">
+        <h3>Checks OK</h3>
+        <p>{{ summary.ok_count }}</p>
+    </div>
+    <div class="status-card warn-card">
+        <h3>Checks WARN</h3>
+        <p>{{ summary.warn_count }}</p>
+    </div>
+    <div class="status-card crit-card">
+        <h3>Checks CRIT</h3>
+        <p>{{ summary.crit_count }}</p>
+    </div>
+    <div class="status-card total-card">
+        <h3>Total checks</h3>
+        <p>{{ summary.total_checks }}</p>
+    </div>
+</div>
+
+<section class="panel">
+    <div class="panel-header">
+        <h2>Tabla de checks</h2>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Check</th>
+                    <th>Valor</th>
+                    <th>Estado</th>
+                    <th>Detalle</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for check in checks %}
+                <tr>
+                    <td>
+                        <span class="check-name">
+                            {{ check.name }}
+                            {% if check_descriptions|get_item:check.name %}
+                            <span class="info-tooltip">
+                                <span class="info-icon">ℹ</span>
+                                <span class="tooltip-text">{{ check_descriptions|get_item:check.name }}</span>
+                            </span>
+                            {% endif %}
+                        </span>
+                    </td>
+                    <td>{{ check.value }}</td>
+                    <td>
+                        <span class="badge
+                {% if check.status == 'OK' %}badge-ok{% endif %}
+                {% if check.status == 'WARN' %}badge-warn{% endif %}
+                {% if check.status == 'CRIT' %}badge-crit{% endif %}
+              ">
+                            {{ check.status }}
+                        </span>
+                    </td>
+                    <td>
+                        <pre>{{ check.details }}</pre>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4">No hay checks disponibles.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="panel">
+    <div class="panel-header">
+        <h2>Queries pesadas</h2>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Calls</th>
+                    <th>Total exec time</th>
+                    <th>Mean exec time</th>
+                    <th>Rows</th>
+                    <th>Query</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for q in top_queries %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ q.calls }}</td>
+                    <td>{{ q.total_exec_time|floatformat:2 }}</td>
+                    <td>{{ q.mean_exec_time|floatformat:2 }}</td>
+                    <td>{{ q.rows }}</td>
+                    <td>
+                        <div class="query-box">{{ q.query }}</div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6">No hay queries pesadas disponibles.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<div class="actions-row">
+    <a href="{% url 'reportes' %}" class="btn-primary">Ver todos los reportes</a>
+    {% if is_detail_view %}
+    <a href="{% url 'dashboard' %}" class="btn-secondary">Volver al dashboard principal</a>
+    {% endif %}
+</div>
+
+{% endif %}
+{% endblock %}

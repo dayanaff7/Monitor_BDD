@@ -1,0 +1,52 @@
+{% extends "monitor/base.html" %}
+
+{% block content %}
+<h1>Historial de reportes</h1>
+
+<section class="panel">
+  <div class="panel-header">
+    <h2>Reportes disponibles</h2>
+  </div>
+
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Archivo</th>
+          <th>Base de datos</th>
+          <th>Versión</th>
+          <th>Fecha UTC</th>
+          <th>OK</th>
+          <th>WARN</th>
+          <th>CRIT</th>
+          <th>Total</th>
+          <th>Acción</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in reportes %}
+        <tr>
+          <td>{{ item.filename }}</td>
+          <td>{{ item.database }}</td>
+          <td>{{ item.server_version }}</td>
+          <td>{{ item.timestamp_utc }}</td>
+          <td>{{ item.ok_count }}</td>
+          <td>{{ item.warn_count }}</td>
+          <td>{{ item.crit_count }}</td>
+          <td>{{ item.total_checks }}</td>
+          <td>
+            <a href="{% url 'detalle_reporte' item.filename %}" class="btn-link">
+              Ver detalle
+            </a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="9">No hay reportes en la carpeta reports.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
